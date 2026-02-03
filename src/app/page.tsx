@@ -29,7 +29,8 @@ export default function Home() {
 
   const [decimals, setDecimals] = useState(9);
   const [supplyUi, setSupplyUi] = useState('1000000');
-  const [feeSol, setFeeSol] = useState('0.05');
+  // platform fee is fixed (do not allow user to edit)
+  const feeSol = process.env.NEXT_PUBLIC_PLATFORM_FEE_SOL || '0.1';
   const [revokeMint, setRevokeMint] = useState(true);
   const [revokeFreeze, setRevokeFreeze] = useState(true);
 
@@ -83,6 +84,7 @@ export default function Home() {
 
   const cluster = process.env.NEXT_PUBLIC_SOLANA_CLUSTER || 'devnet';
   const feeLamportsPreview = Math.round(Math.max(0, Number(feeSol || '0')) * LAMPORTS_PER_SOL);
+  const feeSolFixed = Math.max(0, Number(feeSol || '0'));
 
   return (
     <div className="min-h-screen bg-[#07090c] text-white">
@@ -242,17 +244,15 @@ export default function Home() {
                       </div>
                     </div>
 
-                    <label className="w-full max-w-xs space-y-1">
-                      <div className="text-sm font-medium text-white/80">Fee (SOL)</div>
-                      <Input
-                        value={feeSol}
-                        onChange={(e) => setFeeSol(e.target.value)}
-                        placeholder="0.05"
-                      />
+                    <div className="w-full max-w-xs space-y-1">
+                      <div className="text-sm font-medium text-white/80">Fee (fixed)</div>
+                      <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm text-white">
+                        {feeSolFixed.toFixed(3)} SOL
+                      </div>
                       <div className="text-xs text-white/50">
                         You’ll see ~{feeLamportsPreview} lamports transferred in the tx.
                       </div>
-                    </label>
+                    </div>
                   </div>
                 </div>
 
